@@ -29,7 +29,8 @@ Tarayıcıda açın: `http://127.0.0.1:8765/odev/9241478001-istabot/`
   - OpenRouter üzerinden 2 LLM kıyaslaması için: `python eval.py --with-openrouter`
 
 ## Demo Video (60–90 sn)
-- **Demo Video Linki:** *(60–90 sn ekran kaydı linki PR tesliminde buraya eklenecektir)*
+- **Demo Video (66 sn, MP4):** [demo/istabot_demo.mp4](demo/istabot_demo.mp4) · [GitHub Önizleme](https://github.com/Salehmammadli07/repli-qa/blob/odev/9241478001-istabot/odev/9241478001-istabot/demo/istabot_demo.mp4)
+  *(Bekleme döngüsü, Normal / Sınır / Prompt Injection senaryoları, İstaBot yan paneli ve `eval.py` çıktısı)*
 
 ## AI Ajan Beyanı
 - **Kullanılan araçlar:** Antigravity kodlama ajanı (`SPEC.md`, hibrit yönlendirici, web arayüzü ve test iskeletinin geliştirilmesinde kullanıldı).
