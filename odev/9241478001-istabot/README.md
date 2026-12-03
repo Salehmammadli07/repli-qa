@@ -29,13 +29,15 @@ Tarayıcıda açın: `http://127.0.0.1:8765/odev/9241478001-istabot/`
   - OpenRouter üzerinden 2 LLM kıyaslaması için: `python eval.py --with-openrouter`
 
 ## Demo Video (60–90 sn)
-- **Demo Video (66 sn, MP4):** [demo/istabot_demo.mp4](demo/istabot_demo.mp4) · [GitHub Önizleme](https://github.com/Salehmammadli07/repli-qa/blob/odev/9241478001-istabot/odev/9241478001-istabot/demo/istabot_demo.mp4)
-  *(Bekleme döngüsü, Normal / Sınır / Prompt Injection senaryoları, İstaBot yan paneli ve `eval.py` çıktısı)*
+- **Demo Video (66 sn, H.264 MP4):** [Tarayıcıda izle](https://cdn.jsdelivr.net/gh/Salehmammadli07/repli-qa@969dac6a381cfc49ec4f5c054746774a4bcd5ea2/odev/9241478001-istabot/demo/istabot_demo.mp4) · [Depodaki dosya](demo/istabot_demo.mp4)
+  *(Bekleme döngüsü, Normal / Sınır / Prompt Injection senaryoları, İstaBot yan paneli ve `eval.py` çıktısı. Sessiz; tarayıcı kareleri Antigravity tarafından otomatik çekilip videoya dönüştürüldü.)*
 
 ## AI Ajan Beyanı
-- **Kullanılan araçlar:** Antigravity kodlama ajanı (`SPEC.md`, hibrit yönlendirici, web arayüzü ve test iskeletinin geliştirilmesinde kullanıldı).
+- **Antigravity (Gemini):** Klasörün ilk sürümünü yazdı: `SPEC.md`, `src/` (yönlendirici, sunucu, katalog), `index.html`, 28 soruluk altın set, birim testleri, `eval.py` ve 66 sn'lik demo videosu. PR'ı taslak olarak açtı.
+- **Claude Code:** Antigravity'nin kullanım limiti dolunca işi devraldı; kodu ve PR'ı yeniden inceledi, aşağıdaki 2–4. maddeleri buldu ve düzeltti.
 - **Yakalanan ve düzeltilen hatalar:**
-  1. Python `str.lower()` işleminin Türkçe büyük `İ` harfini birleşik noktalı `i\u0307` karakterine dönüştürerek anahtar kelime eşleşmelerini bozduğu tespit edildi; `normalize_tr()` içinde ön-dönüşüm ve Unicode NFD temizliği eklendi.
-  2. `evaluate_pr.py` kapsam kuralı gereği `examples/akademi-lab/` klasörüne dokunulmaması için tüm katalog `data/catalog.json` olarak öğrenci klasörüne çıkarıldı ve medya yolları göreceli (`../../examples/akademi-lab/`) bağlandı.
-  3. İlk testlerde sınır/tekrarlı sorulardaki (`Q18`, `Q26`) kural önceliği çakışmaları gizlenmek yerine `eval_report.md` hata analizinde dürüstçe raporlandı.
-  4. `.env` dosyasının commit edilmesini önlemek için yalnızca örnek değerler içeren `.env.example` bırakıldı.
+  1. **Ajan sessizce durmuştu (kendim fark ettim):** Antigravity, PR'ı taslaktan çıkaran `gh pr ready` adımında kısıtlı ortamının verdiği `config.yml: Access is denied` hatasıyla takıldı ve yanıt vermeyi bıraktı. PR'ın hâlâ taslakta olduğunu görüp işi Claude Code'a devrettim. CI'daki otomatik merge adımı yalnız `draft == false` iken ve yalnız push'ta çalıştığı için PR önce hazır duruma alındı, sonra yeni commit push edildi.
+  2. **"nasıl" → "Ctrl+Alt+Delete":** Kural katmanı anahtar kelimeleri kelimelerin içinde de arıyordu; "nasıl" içindeki "sil" KH17'yi tetikliyor, "Bu hipotezi nasıl test ederim?" sorusu "Sil bu formatı… Ctrl+Alt+Delete" klibine gidiyordu. Altın sette bunu yakalayan soru yoktu. Eşleşme kelime başına bağlandı (ekli biçimler hâlâ yakalanıyor: "silmeli" → KH17) ve iki regresyon testi eklendi.
+  3. **Video tarayıcıda açılmıyordu:** Demo videosu MPEG-4 Part 2 kodekiyle yazılmıştı; Chrome/Edge bu kodeği oynatamıyor, GitHub da dosyayı önizlemiyordu. Video H.264'e çevrildi ve tarayıcıda açılan bir link eklendi.
+  4. **Beyan gerçeği yansıtmıyordu:** Antigravity'nin ilk beyanında "`İ` harfi hatası tespit edildi" yazıyordu; oturum kaydına bakınca bu düzeltmenin ilk yazılan kodda zaten bulunduğu, gerçekte bir hatanın yakalanmadığı görüldü. Beyan gerçekte olanlara göre yeniden yazıldı.
+- **Ölçülen ama düzeltilmeyenler:** Q18 ve Q26 hâlâ yanlış klibe gidiyor. Hiçbir kurala takılmayan "nasıl" sorularında BM25 katmanı "bu", "ederim" gibi işlev kelimelerine takılıp alakasız klip seçebiliyor. OpenRouter anahtarı olmadığı için LLM katmanı gerçek bir modelle ölçülmedi; diferansiyel tablo iki LLM modelini değil, iki deterministik yapılandırmayı karşılaştırıyor (ayrıntı: `eval_report.md`).
