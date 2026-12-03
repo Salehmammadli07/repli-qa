@@ -253,9 +253,21 @@ def _check_guardrails(query: str, norm: str, tokens: list[str], catalog: Catalog
     return None
 
 
+def _word_start_pattern(keyword: str) -> re.Pattern[str]:
+    # Anahtar kelime yalnız bir kelimenin başında eşleşir: Türkçe ekli biçimler
+    # ("sil" -> "silmeli") yakalanır, kelime içi parçalar ("nasil" içindeki "sil") yakalanmaz.
+    return re.compile(r"(?<![a-z0-9])" + re.escape(keyword))
+
+
+_RULE_PATTERNS = tuple(
+    (clip_id, tuple(_word_start_pattern(kw) for kw in keywords), conf, reason)
+    for clip_id, keywords, conf, reason in INTENT_RULES
+)
+
+
 def _match_rules(norm: str) -> tuple[str, float, str] | None:
-    for clip_id, keywords, conf, reason in INTENT_RULES:
-        if any(kw in norm for kw in keywords):
+    for clip_id, patterns, conf, reason in _RULE_PATTERNS:
+        if any(p.search(norm) for p in patterns):
             return clip_id, conf, reason
     return None
 

@@ -119,6 +119,16 @@ def render_report(runs: list[dict], primary: dict) -> str:
             lines.append(
                 f"- **{err['id']} (`{err['type']}`):** `{err['query']}` → Beklenen: `{err['expected']}`, Gelen: `{err['actual']}` *(katman: `{err['layer']}`)*"
             )
+    lines.extend(["", "## Kapsam ve Bilinen Sınırlar"])
+    if not any(r["label"].startswith("OpenRouter") for r in runs):
+        lines.extend([
+            "- Yukarıdaki diferansiyel tablo iki deterministik yapılandırmayı (yalnız kural / kural + BM25-TR) karşılaştırır, iki LLM modelini değil.",
+            "- OpenRouter anahtarı tanımlı olmadığından LLM katmanı (Katman 2) gerçek bir modelle ölçülmedi. İki modelli kıyas için: `python eval.py --with-openrouter`.",
+        ])
+    lines.append(
+        "- Altın set dışı gözlem: hiçbir kurala takılmayan \"nasıl\" sorularında BM25-TR katmanı \"bu\", \"nasıl\", \"ederim\" gibi "
+        "işlev kelimelerine takılıp alakasız klip seçebiliyor (ör. `Bu hipotezi nasıl test ederim?` → `KF10`). Türkçe durak kelime listesi henüz yok."
+    )
     lines.extend([
         "",
         "## Kabul Eşiği Kontrolü (`SPEC.md`)",

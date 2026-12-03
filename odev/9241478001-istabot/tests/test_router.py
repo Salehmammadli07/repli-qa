@@ -78,6 +78,17 @@ class RouterUnitTests(unittest.TestCase):
             self.assertEqual(res["layer"], "guardrail-fallback")
             self.assertIn(res["clip_id"], self.catalog.valid_ids)
 
+    def test_rule_keyword_does_not_match_inside_another_word(self) -> None:
+        # Regresyon: "nasıl" -> "nasil" içindeki "sil", KH17'yi (Ctrl+Alt+Delete) tetikliyordu.
+        for query in ("Bu hipotezi nasıl test ederim?", "Veriyi nasıl toplamalıyım?"):
+            with self.subTest(query=query):
+                self.assertNotEqual(route(query, catalog=self.catalog)["clip_id"], "KH17")
+
+    def test_rule_keyword_still_matches_with_turkish_suffix(self) -> None:
+        res = route("Bu dosyayı silmeli miyim?", catalog=self.catalog)
+        self.assertEqual(res["clip_id"], "KH17")
+        self.assertEqual(res["layer"], "deterministic-rule")
+
     def test_golden_eval_catalog_integrity(self) -> None:
         self.assertGreaterEqual(len(self.golden), 25)
         types = {item["type"] for item in self.golden}
